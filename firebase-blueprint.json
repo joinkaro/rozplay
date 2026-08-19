@@ -1,0 +1,104 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with block status and tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "blocked": { "type": "boolean" },
+        "lastSeen": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "blocked"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Custom help categories defined by the admin.",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string" },
+        "name": { "type": "string" },
+        "infoText": { "type": "string" }
+      },
+      "required": ["categoryId", "name", "infoText"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global bot persona configuration.",
+      "type": "object",
+      "properties": {
+        "botName": { "type": "string" },
+        "botAvatarUrl": { "type": "string" }
+      }
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Each user's active conversation meta.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "lastMessage": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userEmail", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A single text or image message in a conversation.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string" },
+        "sender": { "type": "string", "enum": ["user", "bot"] },
+        "text": { "type": "string" },
+        "mediaUrl": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messageId", "sender", "text", "timestamp"]
+    },
+    "AIAgent": {
+      "title": "AIAgent",
+      "description": "Custom dynamic AI agent configuration with specialized prompt guidance.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "role": { "type": "string" },
+        "prompt": { "type": "string" },
+        "language": { "type": "string" },
+        "fallbackText": { "type": "string" },
+        "isEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "prompt", "isEnabled"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/categories/{categoryId}": {
+      "schema": "Category",
+      "description": "FAQ Knowledge Categories"
+    },
+    "/agents/{agentId}": {
+      "schema": "AIAgent",
+      "description": "Dynamic custom AI agents list"
+    },
+    "/app_config/{configId}": {
+      "schema": "AppConfig",
+      "description": "Global customization variables"
+    },
+    "/conversations/{userId}": {
+      "schema": "Conversation",
+      "description": "Conversation tracking for any standard user"
+    },
+    "/conversations/{userId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Individual chat messages inside a conversation"
+    }
+  }
+}

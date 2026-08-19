@@ -1,0 +1,8 @@
+{
+  "name": "AI Support Agent System",
+  "description": "An official 24/7 live human support desk mimicking WhatsApp chat with a robust Master Admin Panel dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

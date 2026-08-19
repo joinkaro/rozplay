@@ -1,0 +1,91 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reuseable global helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email == "umashankarbiz29@gmail.com";
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 1. Users Collection Match
+    match /users/{userId} {
+      allow get: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isOwner(userId) && 
+                      incoming().userId == userId &&
+                      (!('blocked' in incoming()) || incoming().blocked == false);
+      allow update: if isAdmin() || (
+                      isSignedIn() && isOwner(userId) &&
+                      incoming().userId == userId &&
+                      (existing().blocked == true ? incoming().blocked == true : (!('blocked' in incoming()) || incoming().blocked == false))
+                    );
+      allow delete: if isAdmin();
+    }
+
+    // 2. Categories Collection Match
+    match /categories/{categoryId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 3. App Personas Config Collection Match
+    match /app_config/{configId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 3b. Custom AI Agents Collection Match
+    match /agents/{agentId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 4. Conversations Collection Match
+    match /conversations/{userId} {
+      allow get: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow create: if isSignedIn() && isOwner(userId) && 
+                      incoming().userId == userId;
+      allow update: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    // 5. Chat Messages Subcollection Match
+    match /conversations/{userId}/messages/{messageId} {
+      allow get, list: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow create: if isSignedIn() && (isOwner(userId) || isAdmin()) &&
+                      incoming().sender in ['user', 'bot'] &&
+                      incoming().text is string && incoming().text.size() <= 8000;
+      allow update, delete: if isAdmin();
+    }
+  }
+}
